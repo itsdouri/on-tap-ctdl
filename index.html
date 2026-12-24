@@ -15,9 +15,9 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",-apple-system,"Segoe UI","Noto Sans",sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-button,summary,input,label.file{min-height:2.25rem;font:inherit}
+button,summary{min-height:2.25rem;font:inherit}
 button{cursor:pointer}
-button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 header{background:var(--header);color:#fff;padding:14px 16px}
 header p{max-width:860px;margin:0 auto;font-size:14px}
 header .stats{margin-top:6px;font-weight:700}
@@ -84,12 +84,8 @@ th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-al
 #notice{display:none;max-width:860px;margin:12px auto 0;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-weight:600}
 #notice.show{display:block}
 @media(max-width:892px){#notice{margin-left:12px;margin-right:12px}}
-.backup{margin-top:16px}
-.backup .dim,.dim{color:var(--dim);font-size:14px}
+.dim{color:var(--dim);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-textarea{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
-label.file{display:inline-flex;align-items:center;min-height:40px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
-label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .badge.level{background:var(--accent2);color:var(--accent)}
 nav button.examtab{font-weight:700}
 .option.picked{border-color:var(--accent);background:var(--accent2);font-weight:600}
@@ -304,22 +300,6 @@ footer{max-width:1240px;padding:4px 16px 32px}
   <p class="subtitle" id="subtitle"></p>
   <div id="theory"></div>
   <div id="runner"></div>
-  <div class="backup">
-    <details id="backupDetails">
-      <summary>Sao lưu thủ công (tùy chọn, không bắt buộc) — bấm để mở</summary>
-      <p class="dim">Tiến độ đã tự lưu trên máy này sau mỗi thay đổi và tự khôi phục khi mở lại trang. Mã thủ công chỉ để cất thêm một bản dự phòng, hoặc chuyển tiến độ sang máy khác.</p>
-      <div class="row">
-        <button type="button" class="pill" id="btnBackup">Sao lưu tiến độ</button>
-        <button type="button" class="pill" id="btnRestore">Khôi phục từ mã</button>
-      </div>
-      <section id="backupPanel" hidden aria-label="Sao lưu và khôi phục tiến độ">
-        <h3 id="backupTitle"></h3>
-        <p class="dim" id="backupHelp"></p>
-        <textarea id="backupText" aria-label="Mã sao lưu tiến độ" rows="5" spellcheck="false"></textarea>
-        <div class="row" id="backupActions"></div>
-      </section>
-    </details>
-  </div>
 </main>
 <aside id="progressPanel" aria-label="Tiến độ học tập"></aside>
 </div>
@@ -6151,7 +6131,7 @@ function readStored(){
    đó (đề mới 40 câu; đề 50 câu đang làm dở từ trước giữ nguyên), giữ nguyên các
    đáp án còn lại và mốc hết giờ; bài đã nộp có câu bị loại thì bỏ bản xem lại
    cũ nhưng vẫn giữ điểm trong lịch sử. Hàm này chạy khi mở trang, trước mỗi
-   lần ghi lưu (kể cả sau khi gộp bản của tab khác) và khi khôi phục từ mã,
+   lần ghi lưu (kể cả sau khi gộp bản của tab khác),
    nên một tab cũ còn giữ câu đã loại không đưa chúng trở lại được. */
 function cleanAnswers(answers){
   var out={};
@@ -6262,7 +6242,7 @@ function save(){
     lastSynced=cloneProgress(progress);
     el.textContent="✓ Đã tự lưu trên máy này lúc "+new Date(progress.savedAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" — mở lại trang là tự khôi phục đúng chỗ này.";
   }catch(e){
-    el.textContent="⚠ Máy này không cho lưu cục bộ — bài làm chỉ giữ trong lần mở trang này; hãy dùng Sao lưu thủ công ở cuối trang nếu muốn giữ lại.";
+    el.textContent="⚠ Máy này không cho lưu cục bộ — bài làm chỉ giữ trong lần mở trang này.";
   }
   renderStats();
 }
@@ -6943,52 +6923,8 @@ function renderExam(){
   if(review.length) bindExamCard(ridx,function(){},function(i){ examReviewIndex=i; renderExam(); });
 }
 
-/* Sao lưu thủ công */
-function encodeProgress(){ return btoa(unescape(encodeURIComponent(JSON.stringify(progress)))); }
-function openPanel(mode){
-  var panel=document.getElementById("backupPanel"), text=document.getElementById("backupText");
-  panel.hidden=false;
-  document.getElementById("backupTitle").textContent=mode==="backup"?"Sao lưu tiến độ":"Khôi phục tiến độ";
-  document.getElementById("backupHelp").textContent=mode==="backup"
-    ?"Mã dưới đây để phòng khi đổi máy hoặc mất dữ liệu: copy mã hoặc tải file sao lưu và cất đi."
-    :"Dán mã sao lưu vào ô dưới (hoặc chọn file sao lưu) rồi bấm Khôi phục từ mã này.";
-  text.value=mode==="backup"?encodeProgress():"";
-  var act=document.getElementById("backupActions");
-  act.innerHTML=(mode==="backup"
-    ?'<button type="button" class="pill solid" id="copyCode">Copy mã</button><button type="button" class="pill" id="dlCode">Tải file sao lưu</button>'
-    :'<label class="file">Chọn file sao lưu<input type="file" id="fileCode" accept=".txt,.json,text/plain" aria-label="Chọn file sao lưu"></label><button type="button" class="pill solid" id="doRestore">Khôi phục từ mã này</button>')
-    +'<button type="button" class="pill" id="closePanel">Đóng</button>';
-  document.getElementById("closePanel").onclick=function(){panel.hidden=true;};
-  if(mode==="backup"){
-    document.getElementById("copyCode").onclick=function(){
-      text.select();
-      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text.value).then(function(){showNotice("Đã copy mã sao lưu tiến độ.");},function(){showNotice("Mã đã được bôi đen — hãy copy thủ công.");});
-      else showNotice("Mã đã được bôi đen — hãy copy thủ công.");
-    };
-    document.getElementById("dlCode").onclick=function(){
-      var a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([text.value],{type:"text/plain"}));
-      a.download="sao-luu-tien-do-ctdl-ban-chia-se.txt"; a.click();
-      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-    };
-  }else{
-    document.getElementById("fileCode").onchange=function(e){
-      var f=e.target.files&&e.target.files[0]; if(f) f.text().then(function(t){text.value=t;});
-    };
-    document.getElementById("doRestore").onclick=function(){
-      try{
-        var parsed=JSON.parse(decodeURIComponent(escape(atob(text.value.trim()))));
-        if(!parsed||typeof parsed.answers!=="object") throw new Error("bad");
-        progress=sanitizeProgress(Object.assign(emptyProgress(),parsed));
-        tab=/^(c[1-7]|all|wrong|exam)$/.test(progress.tab||"")?progress.tab:"c1";
-        save(); panel.hidden=true; render();
-        showNotice("Đã khôi phục tiến độ từ mã sao lưu.");
-      }catch(e){ showNotice("Mã sao lưu không đọc được — kiểm tra lại mã đã dán."); }
-    };
-  }
-}
 /* Phím tắt làm bài: 1-4/A-D chọn phương án đang hiện, mũi tên chuyển câu.
-   Không can thiệp khi đang gõ trong ô sao lưu hay giữ phím tắt hệ thống. */
+   Không can thiệp khi đang gõ trong ô nhập liệu hay giữ phím tắt hệ thống. */
 document.addEventListener("keydown",function(e){
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   var t=e.target;
@@ -7002,9 +6938,6 @@ document.addEventListener("keydown",function(e){
     if(b&&!b.disabled){ e.preventDefault(); b.click(); }
   }
 });
-document.getElementById("btnBackup").onclick=function(){openPanel("backup");};
-document.getElementById("btnRestore").onclick=function(){openPanel("restore");};
-
 if(progress.savedAt){
   document.getElementById("savestate").textContent="✓ Đã khôi phục tiến độ lưu trên máy này lúc "+new Date(progress.savedAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" — trang mở lại đúng chỗ đã dừng.";
 }
