@@ -21,7 +21,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline
 header{background:var(--header);color:#fff;padding:14px 16px}
 header p{max-width:860px;margin:0 auto;font-size:14px}
 header .stats{margin-top:6px;font-weight:700}
-header .save{margin-top:6px;font-weight:600}
 nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--border)}
 nav button{flex:1 1 21%;min-height:44px;padding:10px 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font-size:15px}
 nav button[aria-current="true"]{border-bottom-color:var(--accent);color:var(--accent);font-weight:700}
@@ -190,7 +189,6 @@ header{padding:0}
 .headwrap .headmain{flex:1 1 320px;min-width:0}
 header h1{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.25;font-weight:800;letter-spacing:-.01em}
 header .head-sub{margin:6px 0 0;max-width:none;font-size:14.5px;color:rgba(255,255,255,.86)}
-header .save{margin:0;max-width:340px;font-size:12.5px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 12px}
 nav{gap:6px;padding:10px 12px;box-shadow:var(--shadow)}
 nav button{flex:0 1 auto;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--text);font-size:14.5px;font-weight:600;background:var(--surface)}
 nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -288,7 +286,6 @@ footer{max-width:1240px;padding:4px 16px 32px}
       <h1>Cấu trúc dữ liệu và giải thuật</h1>
       <p class="head-sub">Ôn tập trắc nghiệm 7 chương · 197 câu · lý thuyết từng chương · đề thi thử 40 câu trong 60 phút</p>
     </div>
-    <p class="save" id="savestate" aria-live="polite">Tiến độ tự lưu trên máy này sau mỗi câu và tự khôi phục khi mở lại trang.</p>
   </div>
 </header>
 <nav aria-label="Chương" id="tabs"></nav>
@@ -6234,16 +6231,12 @@ function save(){
   progress=sanitizeProgress(progress);
   progress.tab=tab;
   progress.savedAt=Math.max(Date.now(), ((stored&&stored.savedAt)||0)+1, (lastSynced.savedAt||0)+1);
-  var el=document.getElementById("savestate");
   try{
     localStorage.setItem(LS_KEY,JSON.stringify(progress));
     var back=readStored();
     if(!back || back.savedAt!==progress.savedAt) throw new Error("save not confirmed");
     lastSynced=cloneProgress(progress);
-    el.textContent="✓ Đã tự lưu trên máy này lúc "+new Date(progress.savedAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" — mở lại trang là tự khôi phục đúng chỗ này.";
-  }catch(e){
-    el.textContent="⚠ Máy này không cho lưu cục bộ — bài làm chỉ giữ trong lần mở trang này.";
-  }
+  }catch(e){ /* lưu cục bộ không khả dụng: giữ bài trong lần mở trang này */ }
   renderStats();
 }
 function showNotice(msg){
@@ -6938,9 +6931,6 @@ document.addEventListener("keydown",function(e){
     if(b&&!b.disabled){ e.preventDefault(); b.click(); }
   }
 });
-if(progress.savedAt){
-  document.getElementById("savestate").textContent="✓ Đã khôi phục tiến độ lưu trên máy này lúc "+new Date(progress.savedAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" — trang mở lại đúng chỗ đã dừng.";
-}
 if(progressMigrated) save();
 render();
 </script>
