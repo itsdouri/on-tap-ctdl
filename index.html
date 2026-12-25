@@ -6818,8 +6818,6 @@ function renderExam(){
   var runner=document.getElementById("runner");
   if(!draft){
     runner.innerHTML='<div class="card">'+
-      '<p class="lead">Mỗi đề <strong>40 câu trong 60 phút</strong>, rút ngẫu nhiên từ chính ngân hàng '+QUESTIONS.length+' câu trong giao diện này. Trong lúc làm không hiện đúng/sai hay giải thích; hết giờ bài tự nộp, nộp xong mới có điểm hệ 10, đáp án và giải thích từng câu. Bài đang làm tự lưu trên máy này sau mỗi câu, tải lại trang không mất bài hay giờ còn lại.</p>'+
-      '<p class="lead">Phân bổ theo <strong>ma trận đề thi 40 câu</strong>: Chương 1: 5, Chương 2: 5, Chương 3: 9, Chương 4: 5, Chương 5: 5, Chương 6: 7, Chương 7: 4; Nhớ 16 · Hiểu 16 · Vận dụng 8. Trong ma trận gốc Chương 3 có 8 câu và Chương 8 có 1 câu — câu của Chương 8 được chuyển sang Chương 3 nên Chương 3 thành 9 câu.</p>'+
       '<p class="matrixtitle">Phân bổ mỗi đề theo chương × mức độ (40 câu)</p>'+
       matrixHTML(EXAM_MATRIX,null,null)+
       '<button type="button" class="bigbtn" id="examStart">Bắt đầu làm đề — 40 câu, 60 phút</button>'+
